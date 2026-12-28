@@ -1,2 +1,8 @@
 __pycache__/
 .pytest_cache/
+data/
+output_*/
+*.pkl
+*.pt
+results/
+result.log

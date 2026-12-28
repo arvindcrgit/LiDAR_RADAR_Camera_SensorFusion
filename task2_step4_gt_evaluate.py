@@ -3,6 +3,8 @@ import pickle
 import os
 from pathlib import Path
 
+from matching import find_best_match, mask_to_box
+
 
 def read_kitti_calib(filepath):
     calib = {}
@@ -32,6 +34,7 @@ def read_kitti_labels(filepath):
                 rotation_y = float(data[14])
 
                 cars.append({
+                    'bbox': np.array([float(v) for v in data[4:8]]),
                     'dimensions': dimensions,
                     'location': location,
                     'rotation_y': rotation_y,
@@ -74,7 +77,7 @@ def project_lidar_to_camera_3d(velo_path, calib, img_width, img_height):
     return projected_2d, valid_cam_3d
 
 
-def check_points_in_box(cam_points, dimensions, location, rotation_y, tolerance=1.0):
+def check_points_in_box(cam_points, dimensions, location, rotation_y, tolerance=0.1):
     """Checks points against the mathematical KITTI box with a real-world sensor tolerance margin."""
     h, w, l = dimensions
     shifted = cam_points - np.array(location)
@@ -113,10 +116,10 @@ if __name__ == "__main__":
         masks_dictionary = pickle.load(f)
 
     # DIRECTORIES
-    base_dir_img = r"D:\Lidar and Radar\data_object_image_2\training\image_2"
-    base_dir_calib = r"D:\Lidar and Radar\data_object_calib\training\calib"
-    base_dir_lidar = r"D:\Lidar and Radar\data_object_velodyne\training\velodyne"
-    base_dir_label = r"D:\Lidar and Radar\data_object_label_2\training\label_2"
+    base_dir_img = "data/kitti/data_object_image_2/training/image_2"
+    base_dir_calib = "data/kitti/data_object_calib/training/calib"
+    base_dir_lidar = "data/kitti/data_object_velodyne/training/velodyne"
+    base_dir_label = "data/kitti/data_object_label_2/training/label_2"
 
     output_folder = "output_evaluations"
     os.makedirs(output_folder, exist_ok=True)
@@ -212,18 +215,10 @@ if __name__ == "__main__":
             # Official distance uses the 5th percentile
             official_estimated_distance = dist_5th
 
-            best_match = None
-            min_dist_diff = float('inf')
-
-            for gt_car in gt_cars:
-                dist_diff = abs(official_estimated_distance - gt_car['true_distance'])
-                # We allow a larger matching tolerance because our bumper measurement
-                # will systematically be ~2m shorter than the ground truth center
-                if dist_diff < min_dist_diff and dist_diff < 5.0:
-                    min_dist_diff = dist_diff
-                    best_match = gt_car
+            best_match = find_best_match(mask_to_box(mask), gt_cars)
 
             if best_match:
+                center_offset = best_match['true_distance'] - official_estimated_distance
                 inside_mask = check_points_in_box(car_points_3d, best_match['dimensions'], best_match['location'],
                                                   best_match['rotation_y'])
                 correct_points = np.sum(inside_mask)
@@ -239,7 +234,7 @@ if __name__ == "__main__":
                     f"      10th Percentile (Trunk):     {dist_10th:.2f}m\n"
                     f"      50th Percentile (Bulk Mass): {dist_50th:.2f}m\n"
                     f"    --------------------------------------------------\n"
-                    f"    Systematic Offset (Error):   {min_dist_diff:.2f}m (Distance from Bumper to Center)\n"
+                    f"    Systematic Offset (Error):   {center_offset:.2f}m (Distance from Bumper to Center)\n"
                     f"    Total LiDAR Points:          {total_points}\n"
                     f"    Correct Points (In Box):     {correct_points}\n"
                     f"    Incorrect Bleed-out Points:  {bleed_out} ({bleed_out_percent:.1f}%)\n"

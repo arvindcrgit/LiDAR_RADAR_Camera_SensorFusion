@@ -59,7 +59,7 @@ def process_kitti_image_folder(folder_path, model_path='yolo26m-seg.pt'):
 if __name__ == "__main__":
 
     # Using raw string (r) to handle Windows paths
-    dataset_folder = r"D:\Lidar and Radar\data_object_image_2\training\image_2/"
+    dataset_folder = "data/kitti/data_object_image_2/training/image_2"
     save_file = "saved_car_masks.pkl"
 
     # ⬇️ Define and create the output folder for drawn images ⬇️
