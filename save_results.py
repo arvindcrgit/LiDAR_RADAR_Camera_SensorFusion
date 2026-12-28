@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from distance import measured_distance, nearest_edge_distance
 from matching import find_best_match, mask_to_box
 from task2_step4_gt_evaluate import (
     check_points_in_box, project_lidar_to_camera_3d, read_kitti_calib, read_kitti_labels)
@@ -63,9 +64,13 @@ def process_frame(image_path, masks):
 
         draw(before, car_pixels, inside)
         draw(after, car_pixels[keep], inside[keep])
+        measured = measured_distance(car_points[keep])
+        true = nearest_edge_distance(car["dimensions"], car["location"], car["rotation_y"])
         cars.append({
             "frame": frame,
-            "distance_m": round(float(car["true_distance"]), 2),
+            "true_distance_m": round(float(true), 2),
+            "measured_distance_m": round(float(measured), 2),
+            "error_m": round(float(measured - true), 2),
             "points_before": len(inside),
             "inside_before": round(float(inside.mean()), 3),
             "points_after": int(keep.sum()),
@@ -96,8 +101,12 @@ if __name__ == "__main__":
 
     before = np.mean([c["inside_before"] for c in cars])
     after = np.mean([c["inside_after"] for c in cars])
+    errors = np.abs([c["error_m"] for c in cars])
     summary = (f"Cars: {len(cars)}\n"
                f"Average share of points on the car before filtering: {before:.1%}\n"
-               f"Average share of points on the car after filtering:  {after:.1%}\n")
+               f"Average share of points on the car after filtering:  {after:.1%}\n"
+               f"Distance error, typical car (median): {np.median(errors):.2f} m\n"
+               f"Distance error, average:              {errors.mean():.2f} m\n"
+               f"Cars within 0.5 m: {np.sum(errors <= 0.5)} of {len(errors)}\n")
     (OUT / "summary.txt").write_text(summary)
     print(summary + f"Saved in {OUT}")
