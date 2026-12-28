@@ -63,9 +63,9 @@ if __name__ == "__main__":
 
     # ⬇️ Deleted the hardcoded img_h, img_w here ⬇️
 
-    base_dir_img = r"D:\Lidar and Radar\data_object_image_2\training\image_2"
-    base_dir_calib = r"D:\Lidar and Radar\data_object_calib\training\calib"
-    base_dir_lidar = r"D:\Lidar and Radar\data_object_velodyne\training\velodyne"
+    base_dir_img = "data/kitti/data_object_image_2/training/image_2"
+    base_dir_calib = "data/kitti/data_object_calib/training/calib"
+    base_dir_lidar = "data/kitti/data_object_velodyne/training/velodyne"
 
     output_folder = "output_projections"
     os.makedirs(output_folder, exist_ok=True)

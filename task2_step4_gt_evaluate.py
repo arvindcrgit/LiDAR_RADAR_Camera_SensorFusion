@@ -113,10 +113,10 @@ if __name__ == "__main__":
         masks_dictionary = pickle.load(f)
 
     # DIRECTORIES
-    base_dir_img = r"D:\Lidar and Radar\data_object_image_2\training\image_2"
-    base_dir_calib = r"D:\Lidar and Radar\data_object_calib\training\calib"
-    base_dir_lidar = r"D:\Lidar and Radar\data_object_velodyne\training\velodyne"
-    base_dir_label = r"D:\Lidar and Radar\data_object_label_2\training\label_2"
+    base_dir_img = "data/kitti/data_object_image_2/training/image_2"
+    base_dir_calib = "data/kitti/data_object_calib/training/calib"
+    base_dir_lidar = "data/kitti/data_object_velodyne/training/velodyne"
+    base_dir_label = "data/kitti/data_object_label_2/training/label_2"
 
     output_folder = "output_evaluations"
     os.makedirs(output_folder, exist_ok=True)
