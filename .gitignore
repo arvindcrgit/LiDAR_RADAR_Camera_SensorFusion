@@ -4,3 +4,5 @@ data/
 output_*/
 *.pkl
 *.pt
+results/
+result.log
