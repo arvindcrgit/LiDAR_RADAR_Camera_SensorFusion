@@ -48,6 +48,14 @@ Range is the distance that 99% of the points stay within. The -7% for the Velody
 
 The radar hardly notices the fog because its waves are millimetres long, hundreds of times longer than a fog droplet is wide. The lidar light has a wavelength of only 0.0009 mm, so the droplets scatter it strongly.
 
+![Points per metre for each sensor, in clear air and in fog](docs/points_by_distance.png)
+
+The Velodyne sees nothing beyond 17 m in the fog. The radar curves stay together.
+
+![Echo strength per metre for each sensor, in clear air and in fog](docs/strength_by_distance.png)
+
+The Blickfeld keeps most of its points, but their echoes are much weaker.
+
 ### Clear weather on KITTI
 
 The 20 course scenes contain 98 labelled cars. YOLO finds 79 of them.
@@ -70,6 +78,10 @@ I built the filter on those 20 scenes, so I also tested it on 60 others (204 car
 | Points near the median distance | 193 | 175 | 0.85 m |
 | Inner part of the mask, largest group | **197** | **183** | **0.66 m** |
 
+![Lidar points on a car before and after filtering](docs/bleed_out_006374.png)
+
+One of the course scenes. Blue points are on the car, orange points hit something else.
+
 ### Simulated fog on KITTI
 
 How many of the 79 cars are still located. Without fog it is 72.
@@ -84,6 +96,10 @@ How many of the 79 cars are still located. Without fog it is 72.
 
 The low number assumes a lidar as sensitive as the Puck I measured. The high number assumes the most sensitive lidar that still fits the KITTI data. From 75 m visibility upwards, the lidar loses more cars than the camera, even in its best case. In thicker fog it depends on how sensitive the lidar is.
 
+![Share of cars located at different visibilities](docs/detector_in_fog.png)
+
+The shaded area is what I don't know about the KITTI lidar.
+
 ## How the fog model works
 
 Fog weakens light a little on every metre. Lidar light travels to the car and back, so it is weakened twice:
@@ -91,6 +107,10 @@ Fog weakens light a little on every metre. Lidar light travels to the car and ba
     received = strength / R² · exp(-2 · α · R)
 
 The point is lost when `received` drops below what the sensor can detect. The Blickfeld recordings give α = 0.087 per metre, and the Velodyne recordings give the detection limit. Added up over every metre, the prediction misses the real fog recording by 11% of the points that the fog removed. The camera only sees light going one way, so its pictures fade with `exp(-α · R)`.
+
+![Velodyne points per metre: measured in clear air, measured in fog, and predicted](docs/model_vs_measured.png)
+
+The dashed line is what the model makes of the clear recording. Its detection limit was tuned to match the fog recording.
 
 ## The fog check in CI
 
@@ -155,4 +175,4 @@ python compare_filters.py               # filter comparison
 
 ## Data
 
-Street scenes are from the [KITTI Vision Benchmark Suite](https://www.cvlibs.net/datasets/kitti/) (Geiger, Lenz and Urtasun, CVPR 2012), licensed CC BY-NC-SA 3.0. The animation is made from a KITTI scene with fog added, so the same licence applies to it. The fog recordings are from RWU and Prof. Stefan Elser's course.
+Street scenes are from the [KITTI Vision Benchmark Suite](https://www.cvlibs.net/datasets/kitti/) (Geiger, Lenz and Urtasun, CVPR 2012), licensed CC BY-NC-SA 3.0. The animation and the before and after picture are made from KITTI scenes, so the same licence applies to them. The fog recordings are from RWU and Prof. Stefan Elser's course.
