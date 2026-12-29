@@ -20,7 +20,7 @@ This started as a hands-on project in the Lidar and Radar Systems course at RWU 
 | Blickfeld lidar | -12% | 25.7 → 19.2 m | -85% |
 | Radar | -4% | 36 → 35 m | -1% |
 
-Range is the distance that 99% of the points stay within. The fitted model gives a visibility of about 34 m.
+Range is the distance that 99% of the points stay within. The -7% for the Velodyne looks harmless because of its many strong points closer than 2 m. Beyond 2 m, its signal is 71% weaker. The fitted model gives a visibility of about 34 m.
 
 **Clear weather on KITTI.** YOLO26 finds the cars in the picture, and the lidar points inside each mask give the distance. Masks also catch points from the background, so I filter those out. On 60 scenes I had not used while building the filter (204 cars):
 
@@ -30,7 +30,7 @@ Range is the distance that 99% of the points stay within. The fitted model gives
 | Points near the median distance | 193 | 175 | 0.85 m |
 | Inner part of the mask, largest group | **197** | **183** | **0.66 m** |
 
-**Simulated fog on KITTI.** Cars located out of 79, on the 20 course scenes. Without fog it is 72.
+**Simulated fog on KITTI.** Cars located correctly, on the 20 course scenes. KITTI labels 98 cars there, and YOLO finds 79 of them in clear pictures. The table counts only these 79. Without fog, 72 of them are located.
 
 | Visibility | Camera and lidar in fog | Only the camera in fog |
 |---|---|---|
@@ -39,7 +39,7 @@ Range is the distance that 99% of the points stay within. The fitted model gives
 | 34 m | 18 to 57 | 57 |
 | 20 m | 14 to 36 | 36 |
 
-The low number assumes a lidar as sensitive as the Puck I measured. The high number assumes the most sensitive lidar that still fits the KITTI data. At 50 m visibility and above, the lidar is what limits the detector, not the camera.
+The low number assumes a lidar as sensitive as the Puck I measured. The high number assumes the most sensitive lidar that still fits the KITTI data. From 75 m visibility upwards, the lidar loses more cars than the camera, even in its best case.
 
 ## How the fog model works
 
