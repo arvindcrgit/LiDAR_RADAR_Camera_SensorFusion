@@ -95,7 +95,7 @@ def check_points_in_box(cam_points, dimensions, location, rotation_y, tolerance=
     local_points = shifted @ R.T
 
     in_box = (
-        (local_points[:, 0] >= -(l / 2) - tolerance) & (local_points[:, 0] <= (l / 2) + tolerance) &
+        (local_points[:, 0] >= -(l / 2) - tolerance) & (local_points[:, 0] <= (w / 2) + tolerance) &
         (local_points[:, 1] >= -h - tolerance) & (local_points[:, 1] <= 0 + tolerance) &
         (local_points[:, 2] >= -(w / 2) - tolerance) & (local_points[:, 2] <= (w / 2) + tolerance)
            
