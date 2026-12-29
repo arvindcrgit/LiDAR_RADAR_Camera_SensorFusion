@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from bleed_out import remove_bleed_out
+from bleed_out import on_inner_part, remove_bleed_out
 from distance import measured_distance, nearest_edge_distance
 from matching import find_best_match, mask_to_box
 from task2_step4_gt_evaluate import (
@@ -53,7 +53,7 @@ def process_frame(image_path, masks):
 
         car_points, car_pixels = points[on_car], pixels[on_car]
         inside = check_points_in_box(car_points, car["dimensions"], car["location"], car["rotation_y"])
-        keep = remove_bleed_out(car_points)
+        keep = remove_bleed_out(car_points, on_inner_part(mask > 0.5, rows, columns)[on_car])
         if not keep.any():
             continue
 

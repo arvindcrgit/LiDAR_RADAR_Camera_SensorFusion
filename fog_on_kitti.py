@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from bleed_out import remove_bleed_out
+from bleed_out import on_inner_part, remove_bleed_out
 from fog_model import attenuation, received_light, survives_fog
 from matching import find_best_match, mask_to_box
 from task2_step4_gt_evaluate import (
@@ -23,27 +23,27 @@ MIN_POINTS = 5
 
 
 # Found means: most of the points we kept really are on that car
-def is_found(points, car):
+def is_found(points, inner, car):
     if len(points) < MIN_POINTS:
         return False
-    kept = points[remove_bleed_out(points)]
+    kept = points[remove_bleed_out(points, inner)]
     if len(kept) == 0:
         return False
     return check_points_in_box(kept, car["dimensions"], car["location"], car["rotation_y"]).mean() > 0.5
 
 
-def load_scenes():
+def load_scenes(data=DATA):
     scenes = {}
-    for path in sorted((DATA / "data_object_image_2/training/image_2").glob("*.png")):
+    for path in sorted((data / "data_object_image_2/training/image_2").glob("*.png")):
         frame = path.stem
         with open(path, "rb") as f:
             width, height = struct.unpack(">II", f.read(24)[16:])  # PNG header
-        calib = read_kitti_calib(DATA / f"data_object_calib/training/calib/{frame}.txt")
+        calib = read_kitti_calib(data / f"data_object_calib/training/calib/{frame}.txt")
         pixels, points, strength = project_lidar_to_camera_3d(
-            DATA / f"data_object_velodyne/training/velodyne/{frame}.bin", calib, width, height, True)
+            data / f"data_object_velodyne/training/velodyne/{frame}.bin", calib, width, height, True)
         scenes[frame] = {
             "width": width,
-            "labels": read_kitti_labels(DATA / f"data_object_label_2/training/label_2/{frame}.txt"),
+            "labels": read_kitti_labels(data / f"data_object_label_2/training/label_2/{frame}.txt"),
             "pixels": pixels.astype(int),
             "points": points,
             "distance": np.linalg.norm(points, axis=1),
@@ -52,15 +52,17 @@ def load_scenes():
     return scenes
 
 
-def load_masks(scenes):
-    with open("saved_car_masks.pkl", "rb") as f:
-        clear = {Path(path).stem: [m > 0.5 for m in masks] for path, masks in pickle.load(f).items()}
+def load_clear_masks(path="saved_car_masks.pkl"):
+    with open(path, "rb") as f:
+        return {Path(name).stem: [m > 0.5 for m in masks] for name, masks in pickle.load(f).items()}
+
+
+def load_foggy_masks(scenes):
     with open("saved_fog_masks.pkl", "rb") as f:
         packed = pickle.load(f)
-    foggy = {visibility: {frame: [np.unpackbits(m, axis=1, count=scenes[frame]["width"]).astype(bool) for m in masks]
-                          for frame, masks in frames.items()}
-             for visibility, frames in packed.items()}
-    return clear, foggy
+    return {visibility: {frame: [np.unpackbits(m, axis=1, count=scenes[frame]["width"]).astype(bool) for m in masks]
+                         for frame, masks in frames.items()}
+            for visibility, frames in packed.items()}
 
 
 # The fair question is what fog does to cars YOLO can see at all,
@@ -82,7 +84,10 @@ def count_found(scenes, masks, seen):
         for mask in masks.get(frame, []):
             box = mask_to_box(mask)
             car = find_best_match(box, scene["labels"]) if box is not None else None
-            if car is not None and is_found(scene["points"][mask[rows, columns] & seen[frame]], car):
+            if car is None:
+                continue
+            use = mask[rows, columns] & seen[frame]
+            if is_found(scene["points"][use], on_inner_part(mask, rows, columns)[use], car):
                 cars.add(id(car))
         found += len(cars)
     return found
@@ -127,7 +132,7 @@ def plot(rows, clear, total):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     scenes = load_scenes()
-    clear_masks, foggy_masks = load_masks(scenes)
+    clear_masks, foggy_masks = load_clear_masks(), load_foggy_masks(scenes)
     keep_visible_labels(scenes, clear_masks)
     total = sum(len(s["labels"]) for s in scenes.values())
     everything = {frame: np.ones(len(s["points"]), bool) for frame, s in scenes.items()}
