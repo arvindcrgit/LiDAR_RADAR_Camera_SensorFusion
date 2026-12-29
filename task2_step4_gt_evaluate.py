@@ -43,7 +43,7 @@ def read_kitti_labels(filepath):
     return cars
 
 
-def project_lidar_to_camera_3d(velo_path, calib, img_width, img_height):
+def project_lidar_to_camera_3d(velo_path, calib, img_width, img_height, with_strength=False):
     velo_points = np.fromfile(velo_path, dtype=np.float32).reshape(-1, 4)
     points_3d = velo_points[:, :3]
     ones = np.ones((points_3d.shape[0], 1))
@@ -74,6 +74,8 @@ def project_lidar_to_camera_3d(velo_path, calib, img_width, img_height):
     projected_2d = np.vstack((u[valid_mask], v[valid_mask])).T
     valid_cam_3d = cam_3d_points[valid_mask]
 
+    if with_strength:
+        return projected_2d, valid_cam_3d, velo_points[valid_mask, 3]
     return projected_2d, valid_cam_3d
 
 
