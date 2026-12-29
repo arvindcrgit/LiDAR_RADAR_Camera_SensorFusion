@@ -6,3 +6,4 @@ output_*/
 *.pt
 results/
 result.log
+.idea/
