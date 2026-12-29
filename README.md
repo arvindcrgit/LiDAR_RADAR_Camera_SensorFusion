@@ -39,7 +39,7 @@ Range is the distance that 99% of the points stay within. The -7% for the Velody
 | 34 m | 18 to 57 | 57 |
 | 20 m | 14 to 36 | 36 |
 
-The low number assumes a lidar as sensitive as the Puck I measured. The high number assumes the most sensitive lidar that still fits the KITTI data. At 50 m visibility and above, the lidar is what limits the detector, not the camera.
+The low number assumes a lidar as sensitive as the Puck I measured. The high number assumes the most sensitive lidar that still fits the KITTI data. From 75 m visibility upwards, the lidar loses more cars than the camera, even in its best case.
 
 ## How the fog model works
 
