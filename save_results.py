@@ -7,6 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from bleed_out import remove_bleed_out
 from distance import measured_distance, nearest_edge_distance
 from matching import find_best_match, mask_to_box
 from task2_step4_gt_evaluate import (
@@ -18,12 +19,6 @@ OUT = Path("results/task2")
 # OpenCV wants blue, green, red. Blue and orange also work for colour-blind people.
 INSIDE = (255, 160, 40)
 OUTSIDE = (0, 110, 255)
-
-
-# same limits as in step 4: half a car's width, height and length around the median
-def remove_bleed_out(points):
-    distance = np.abs(points - np.median(points, axis=0))
-    return (distance < [1.5, 1.0, 3.0]).all(axis=1)
 
 
 def add_title(image, text):
