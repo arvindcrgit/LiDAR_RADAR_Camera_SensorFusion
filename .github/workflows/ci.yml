@@ -17,3 +17,5 @@ jobs:
           python-version: "3.12"
       - run: pip install numpy pytest opencv-python-headless
       - run: python -m pytest -v
+      - run: python fog_gate.py
+        if: ${{ !cancelled() }}  # also when a unit test failed

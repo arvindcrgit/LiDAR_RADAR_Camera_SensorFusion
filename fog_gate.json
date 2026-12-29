@@ -1,0 +1,8 @@
+{
+  "no fog": 28,
+  "100 m, KITTI lidar": 28,
+  "34 m, KITTI lidar": 24,
+  "100 m, Puck": 15,
+  "50 m, Puck": 9,
+  "34 m, Puck": 7
+}
