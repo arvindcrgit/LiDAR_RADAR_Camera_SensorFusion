@@ -8,6 +8,8 @@ I measured what real fog does to three sensors, turned the measurement into a sm
 
 This started as a hands-on project in the Lidar and Radar Systems course at RWU (Ravensburg-Weingarten University). The fog model, the fog tests on KITTI and the CI check are my additions.
 
+![Cars located in one KITTI street as simulated fog gets thicker](docs/fog_animation.gif)
+
 ## Results
 
 **Real fog, measured.** The same scene recorded in clear air and in fog, 500 frames each.
